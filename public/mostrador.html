@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mostrador | TACHI-BICI</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .tabla-mostrador { width: 100%; border-collapse: collapse; margin-top: 20px; background: white; color: var(--obsidiana); border-radius: 8px; overflow: hidden; }
+        .tabla-mostrador th { background: var(--verde); color: white; padding: 12px; text-align: left; }
+        .tabla-mostrador td { padding: 12px; border-bottom: 1px solid #ddd; }
+        .btn-accion { padding: 8px 12px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; color: white; margin-right: 4px; }
+        .tabs { display: flex; gap: 10px; margin: 20px 0 10px; flex-wrap: wrap; }
+        .tab { padding: 10px 18px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; background: #ddd; }
+        .tab.activa { background: var(--verde); color: white; }
+        #buscar { width: 100%; padding: 10px; margin-top: 10px; box-sizing: border-box; }
+        #detalle { display: none; background: var(--crema); color: var(--obsidiana); padding: 15px; border-radius: 8px; margin-top: 15px; border-left: 5px solid var(--terracota); }
+        .oculto { display: none; }
+        .sucursal-tag { display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: 12px; background: var(--verde); color: white; font-size: 13px; font-style: normal; font-weight: bold; }
+
+        /* Nueva reserva */
+        .panel-reserva { background: var(--crema); color: var(--obsidiana); padding: 20px; border-radius: 8px; border-left: 5px solid var(--verde); margin-top: 15px; }
+        .panel-reserva h3 { margin-top: 0; color: var(--verde); }
+        .panel-reserva label { font-weight: bold; font-size: 14px; }
+        .cliente-op { display: block; width: 100%; text-align: left; background: white; color: var(--obsidiana); border: 1px solid #ccc; margin-top: 6px; padding: 8px 10px; font-size: 14px; font-weight: normal; }
+        .cliente-op:hover { background: #eee; }
+        .cliente-elegido { margin-top: 8px; padding: 10px; background: #e6efe9; border-left: 4px solid var(--verde); border-radius: 4px; }
+        #resultado { display: none; background: #e6efe9; border-left: 5px solid var(--verde); }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container" style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <img src="logo.png" alt="TACHI-BICI" style="height: 60px; border-radius: 50%; border: 2px solid var(--terracota);">
+                <div>
+                    <h1>Mostrador de Empleados</h1>
+                    <p>Entrega y recepción de bicicletas</p>
+                    <span class="sucursal-tag">Sucursal: <span id="sucursal-actual">cargando...</span></span>
+                </div>
+            </div>
+            <a href="#" id="logout" style="color:var(--terracota); text-decoration:none; font-weight:bold;">Cerrar Sesión</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="tabs">
+            <button class="tab activa" data-tab="reservas">Reservas activas</button>
+            <button class="tab" data-tab="nueva">Nueva reserva</button>
+            <button class="tab" data-tab="inventario">Inventario de bicis</button>
+        </div>
+
+        <!-- RESERVAS ACTIVAS -->
+        <section id="sec-reservas">
+            <input type="text" id="buscar" placeholder="Buscar por folio o cliente...">
+            <div id="detalle"></div>
+            <table class="tabla-mostrador">
+                <thead><tr><th>Folio</th><th>Cliente</th><th>Sucursal</th><th>Fechas</th><th>Estado</th><th>Acción</th></tr></thead>
+                <tbody id="tabla-reservas"></tbody>
+            </table>
+        </section>
+
+        <!-- NUEVA RESERVA -->
+        <section id="sec-nueva" class="oculto">
+            <div class="panel-reserva">
+                <h3>1. Cliente</h3>
+                <label for="buscar-cliente">Buscar por nombre, correo o teléfono</label>
+                <input type="text" id="buscar-cliente" placeholder="Escribe al menos 2 letras..." autocomplete="off">
+                <div id="lista-clientes"></div>
+                <div id="cliente-elegido" class="cliente-elegido oculto"></div>
+                <p style="font-size:13px; margin-bottom:0;">¿El cliente no tiene cuenta? <a href="registro.html" target="_blank" style="color:var(--terracota); font-weight:bold;">Regístralo aquí</a> y luego búscalo.</p>
+            </div>
+
+            <div class="panel-reserva">
+                <h3>2. Fechas y sucursales</h3>
+                <div class="grid-2">
+                    <div><label for="r-tipo">Tipo de bicicleta</label><select id="r-tipo"></select></div>
+                    <div></div>
+                    <div><label for="r-inicio">Inicio</label><input type="datetime-local" id="r-inicio"></div>
+                    <div><label for="r-fin">Fin</label><input type="datetime-local" id="r-fin"></div>
+                    <div><label for="r-suc-rec">Sucursal de recogida</label><select id="r-suc-rec"></select></div>
+                    <div><label for="r-suc-dev">Sucursal de devolución</label><select id="r-suc-dev"></select></div>
+                </div>
+                <button id="btn-buscar-bicis" type="button">Buscar disponibilidad</button>
+            </div>
+
+            <div class="panel-reserva oculto" id="panel-bicis">
+                <h3>3. Elige las bicicletas</h3>
+                <div id="costo-info" style="font-weight:bold; color:var(--terracota);"></div>
+                <div id="bicis-grid" class="bikes-grid"></div>
+                <button id="btn-crear" type="button">Crear reserva</button>
+            </div>
+
+            <div class="panel-reserva" id="resultado"></div>
+        </section>
+
+        <!-- INVENTARIO -->
+        <section id="sec-inventario" class="oculto">
+            <table class="tabla-mostrador">
+                <thead><tr><th>Código</th><th>Bicicleta</th><th>Sucursal</th><th>Estado</th><th>Cambiar a</th></tr></thead>
+                <tbody id="tabla-bicis"></tbody>
+            </table>
+        </section>
+    </main>
+
+    <script>
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        const money = n => '$' + Number(n || 0).toLocaleString('es-MX', { minimumFractionDigits: 2 });
+        // Métodos de pago que ofrece el cobro del anticipo. Ajusta los valores a los que usa tu página de pago (index.html).
+        const METODOS = ['efectivo', 'tarjeta'];
+
+        let reservasCache = [], miSucursal = null, catalogo = null, clienteSel = null, clientesLista = [], ultimaReserva = null;
+        const seleccionadas = new Set();
+
+        async function post(url, body) {
+            const res = await fetch(url, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+            const data = await res.json().catch(() => ({}));
+            return { ok: res.ok, status: res.status, data };
+        }
+
+        // ---------- Pestañas ----------
+        const secciones = ['reservas', 'nueva', 'inventario'];
+        document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab').forEach(b => b.classList.remove('activa'));
+            btn.classList.add('activa');
+            secciones.forEach(s => document.getElementById('sec-' + s).classList.toggle('oculto', s !== btn.dataset.tab));
+            if (btn.dataset.tab === 'inventario') cargarBicis();
+            if (btn.dataset.tab === 'nueva') prepararNueva();
+        }));
+
+        // ---------- Sucursal del empleado ----------
+        async function cargarYo() {
+            const res = await fetch('/api/staff/yo');
+            if (!res.ok) { window.location.href = '/login.html'; return; }
+            const d = await res.json();
+            miSucursal = d.id_sucursal;
+            document.getElementById('sucursal-actual').textContent = d.sucursal || 'Sin asignar (pide al admin que te la asigne)';
+        }
+
+        // ---------- Reservas activas ----------
+        async function cargarReservas() {
+            const tbody = document.getElementById('tabla-reservas');
+            tbody.innerHTML = '<tr><td colspan="6">Cargando...</td></tr>';
+            try {
+                const res = await fetch('/api/mostrador/reservas');
+                if (!res.ok) { window.location.href = '/login.html'; return; }
+                const data = await res.json();
+                reservasCache = data.reservas;
+                pintarReservas();
+            } catch (e) { console.error(e); }
+        }
+
+        function pintarReservas() {
+            const tbody = document.getElementById('tabla-reservas');
+            const q = document.getElementById('buscar').value.trim().toLowerCase();
+            const lista = reservasCache.filter(r => (r[1] + ' ' + r[5]).toLowerCase().includes(q));
+            tbody.innerHTML = '';
+            if (lista.length === 0) { tbody.innerHTML = '<tr><td colspan="6">No hay reservas.</td></tr>'; return; }
+
+            lista.forEach(r => {
+                const [id, folio, f_ini, f_fin, estado, cliente, sucursal] = r;
+                const fechas = new Date(f_ini).toLocaleString('es-MX') + ' → ' + new Date(f_fin).toLocaleString('es-MX');
+                let boton = `<button class="btn-accion btn-detalle" onclick="verDetalle(${id})">Ver detalle</button>`;
+                if (estado === 'Confirmada') boton += `<button class="btn-accion btn-entregar" onclick="entregar(${id})">Entregar</button>`;
+                else if (estado === 'En curso') boton += `<button class="btn-accion btn-devolver" onclick="devolver(${id})">Recibir</button>`;
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td><strong>${esc(folio)}</strong></td><td>${esc(cliente)}</td><td>${esc(sucursal)}</td><td>${fechas}</td><td>${esc(estado)}</td><td>${boton}</td>`;
+                tbody.appendChild(tr);
+            });
+        }
+        document.getElementById('buscar').addEventListener('input', pintarReservas);
+
+        async function verDetalle(id) {
+            const res = await fetch('/api/staff/reserva/' + id);
+            const data = await res.json();
+            const box = document.getElementById('detalle');
+            if (!res.ok) { alert(data.error); return; }
+            const c = data.cliente || [];
+            box.style.display = 'block';
+            box.innerHTML = `
+                <strong>Cliente:</strong> ${esc(c[0])} | Tel: ${esc(c[1])} | ${esc(c[2])}<br>
+                <strong>Contacto de emergencia:</strong> ${c[3] ? `${esc(c[3])} (${esc(c[4])}) - ${esc(c[5])}` : 'No registrado'}<br>
+                <strong>Bicicletas:</strong>
+                <ul>${data.bicis.map(b => `<li>${esc(b[0])} - ${esc(b[1])} ${esc(b[2])} (${esc(b[3])})</li>`).join('')}</ul>
+                <button class="btn-accion btn-detalle" onclick="this.parentElement.style.display='none'">Cerrar</button>`;
+            box.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function entregar(id) {
+            if (!confirm("¿Confirmas la entrega de las bicicletas?")) return;
+            const r = await post('/api/mostrador/entregar', { id_reserva: id });
+            alert(r.data.message || r.data.error);
+            cargarReservas();
+        }
+
+        async function devolver(id) {
+            const danio = prompt("¿Hubo algún cargo por daño? (Escribe 0 si no hubo):", "0");
+            if (danio === null) return;
+            const monto = parseFloat(danio);
+            if (isNaN(monto) || monto < 0) { alert("Monto inválido."); return; }
+            const r = await post('/api/mostrador/devolver', { id_reserva: id, recargo_danio: monto });
+            alert(r.data.message || r.data.error);
+            cargarReservas();
+        }
+
+        // ---------- Nueva reserva ----------
+        async function prepararNueva() {
+            if (catalogo) return;
+            const res = await fetch('/api/staff/catalogo');
+            if (!res.ok) { alert('No se pudo cargar el catálogo.'); return; }
+            catalogo = await res.json();
+            const opts = lista => lista.map(x => `<option value="${x[0]}">${esc(x[1])}</option>`).join('');
+            document.getElementById('r-tipo').innerHTML = opts(catalogo.tipos);
+            document.getElementById('r-suc-rec').innerHTML = opts(catalogo.sucursales);
+            document.getElementById('r-suc-dev').innerHTML = opts(catalogo.sucursales);
+            if (miSucursal) {
+                document.getElementById('r-suc-rec').value = miSucursal;
+                document.getElementById('r-suc-dev').value = miSucursal;
+            }
+        }
+
+        let temporizador;
+        document.getElementById('buscar-cliente').addEventListener('input', e => {
+            clearTimeout(temporizador);
+            const q = e.target.value.trim();
+            if (q.length < 2) { document.getElementById('lista-clientes').innerHTML = ''; return; }
+            temporizador = setTimeout(async () => {
+                const res = await fetch('/api/staff/clientes?q=' + encodeURIComponent(q));
+                const data = await res.json();
+                clientesLista = data.clientes || [];
+                document.getElementById('lista-clientes').innerHTML = clientesLista.length
+                    ? clientesLista.map((c, i) => `<button type="button" class="cliente-op" onclick="elegirCliente(${i})">${esc(c[1])} · ${esc(c[2])} · ${esc(c[3])}</button>`).join('')
+                    : '<p style="font-size:13px;">Sin resultados.</p>';
+            }, 300);
+        });
+
+        function elegirCliente(i) {
+            clienteSel = clientesLista[i];
+            document.getElementById('lista-clientes').innerHTML = '';
+            document.getElementById('buscar-cliente').value = '';
+            const box = document.getElementById('cliente-elegido');
+            box.classList.remove('oculto');
+            box.innerHTML = `<strong>Cliente elegido:</strong> ${esc(clienteSel[1])} (${esc(clienteSel[2])})`;
+        }
+
+        document.getElementById('btn-buscar-bicis').addEventListener('click', async () => {
+            const id_tipo = document.getElementById('r-tipo').value;
+            const fecha_inicio = document.getElementById('r-inicio').value;
+            const fecha_fin = document.getElementById('r-fin').value;
+            const id_sucursal = document.getElementById('r-suc-rec').value;
+            if (!id_tipo || !fecha_inicio || !fecha_fin) { alert('Elige el tipo de bicicleta y las fechas.'); return; }
+            if (fecha_fin <= fecha_inicio) { alert('La fecha de fin debe ser posterior al inicio.'); return; }
+
+            seleccionadas.clear();
+            const disp = await post('/api/disponibilidad', { id_tipo, id_sucursal, fecha_inicio, fecha_fin });
+            if (!disp.ok) { alert(disp.data.error || 'Error al buscar.'); return; }
+            const cot = await post('/api/cotizar', { id_tipo, fecha_inicio, fecha_fin });
+            document.getElementById('costo-info').textContent = cot.ok ? 'Costo estimado por bicicleta: ' + money(cot.data.costo) : '';
+
+            const grid = document.getElementById('bicis-grid');
+            const bicis = disp.data.bicicletas;
+            grid.innerHTML = bicis.length
+                ? bicis.map(b => `<div class="bike-card" data-id="${b[0]}"><h3>${esc(b[1])}</h3><p>${esc(b[2])} ${esc(b[3])}<br>${esc(b[4])}</p></div>`).join('')
+                : '<p>No hay bicicletas disponibles con esos datos.</p>';
+            grid.querySelectorAll('.bike-card').forEach(card => card.addEventListener('click', () => {
+                const id = Number(card.dataset.id);
+                if (seleccionadas.has(id)) { seleccionadas.delete(id); card.classList.remove('selected'); }
+                else { seleccionadas.add(id); card.classList.add('selected'); }
+            }));
+            document.getElementById('panel-bicis').classList.remove('oculto');
+            document.getElementById('btn-crear').style.display = bicis.length ? '' : 'none';
+        });
+
+        document.getElementById('btn-crear').addEventListener('click', async () => {
+            if (!clienteSel) { alert('Primero elige al cliente.'); return; }
+            if (seleccionadas.size === 0) { alert('Elige al menos una bicicleta.'); return; }
+            const r = await post('/api/staff/reservar', {
+                id_cliente: clienteSel[0],
+                id_sucursal_recogida: document.getElementById('r-suc-rec').value,
+                id_sucursal_devolucion: document.getElementById('r-suc-dev').value,
+                fecha_inicio: document.getElementById('r-inicio').value,
+                fecha_fin: document.getElementById('r-fin').value,
+                bicicletas: Array.from(seleccionadas)
+            });
+            if (!r.ok) { alert(r.data.error || 'No se pudo crear la reserva.'); return; }
+
+            ultimaReserva = r.data;
+            const box = document.getElementById('resultado');
+            box.style.display = 'block';
+            box.innerHTML = `
+                <h3>Reserva creada</h3>
+                <p><strong>Folio:</strong> ${esc(r.data.folio)}<br>
+                <strong>Cliente:</strong> ${esc(clienteSel[1])}<br>
+                <strong>Total estimado:</strong> ${r.data.total_estimado != null ? money(r.data.total_estimado) : '—'}<br>
+                <strong>Anticipo:</strong> ${r.data.anticipo != null ? money(r.data.anticipo) : '—'}</p>
+                <p>La reserva queda <strong>pendiente de pago</strong> hasta cobrar el anticipo.</p>
+                <label for="metodo-pago">Método de pago</label>
+                <select id="metodo-pago">${METODOS.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('')}</select>
+                <button type="button" id="btn-cobrar">Cobrar anticipo ahora</button>`;
+            document.getElementById('btn-cobrar').addEventListener('click', cobrarAnticipo);
+            document.getElementById('panel-bicis').classList.add('oculto');
+            box.scrollIntoView({ behavior: 'smooth' });
+            seleccionadas.clear();
+        });
+
+        async function cobrarAnticipo() {
+            let monto = ultimaReserva.anticipo;
+            if (!monto) {
+                const m = prompt('Monto del anticipo a cobrar:');
+                monto = parseFloat(m);
+                if (isNaN(monto) || monto <= 0) { alert('Monto inválido.'); return; }
+            }
+            const r = await post('/api/pagar', { folio: ultimaReserva.folio, monto, metodo: document.getElementById('metodo-pago').value, referencia: 'MOSTRADOR' });
+            alert(r.data.message || r.data.error);
+            if (r.ok) {
+                document.getElementById('btn-cobrar').style.display = 'none';
+                cargarReservas();
+            }
+        }
+
+        // ---------- Inventario ----------
+        async function cargarBicis() {
+            const tbody = document.getElementById('tabla-bicis');
+            tbody.innerHTML = '<tr><td colspan="5">Cargando...</td></tr>';
+            const res = await fetch('/api/staff/bicicletas');
+            if (!res.ok) { window.location.href = '/login.html'; return; }
+            const data = await res.json();
+            tbody.innerHTML = '';
+            data.bicicletas.forEach(b => {
+                const [id, codigo, marca, modelo, color, estado, sucursal] = b;
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td><strong>${esc(codigo)}</strong></td><td>${esc(marca)} ${esc(modelo)} (${esc(color)})</td><td>${esc(sucursal)}</td><td>${esc(estado)}</td>
+                    <td><select onchange="cambiarEstado(${id}, this.value)">
+                        <option value="">Elegir...</option>
+                        <option>Disponible</option><option>En mantenimiento</option><option>Fuera de servicio</option>
+                    </select></td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function cambiarEstado(id, estado) {
+            if (!estado) return;
+            const r = await post('/api/staff/bicicleta-estado', { id_bicicleta: id, estado });
+            alert(r.data.message || r.data.error);
+            cargarBicis();
+        }
+
+        document.getElementById('logout').addEventListener('click', async (e) => {
+            e.preventDefault(); await fetch('/api/logout', { method: 'POST' }); window.location.href = '/login.html';
+        });
+
+        cargarYo();
+        cargarReservas();
+    </script>
+</body>
+</html>

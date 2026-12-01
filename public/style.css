@@ -1,0 +1,93 @@
+:root {
+    --verde: #2E5A44;
+    --terracota: #D95D39;
+    --crema: #F8F5F0;
+    --obsidiana: #1E242B;
+}
+
+body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--obsidiana); color: var(--crema); margin: 0; padding: 0; }
+
+/* --- HEADER --- */
+header { background: var(--obsidiana); color: var(--crema); padding: 15px; border-bottom: 5px solid var(--terracota); }
+header h1 { margin: 0; font-size: 24px; color: var(--crema); }
+header p { margin: 5px 0 0 0; font-size: 14px; font-style: italic; color: var(--terracota); }
+.container { max-width: 1000px; margin: auto; padding: 20px; }
+
+/* --- HERO SECTION --- */
+.hero {
+    background: linear-gradient(rgba(30, 36, 43, 0.8), rgba(30, 36, 43, 0.8)), url('https://images.unsplash.com/photo-1541625602330-2277a4c46182?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80') center/cover;
+    height: 400px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: white;
+    padding: 0 20px;
+}
+.hero h2 { font-size: 48px; margin-bottom: 10px; color: var(--terracota); }
+.hero p { font-size: 20px; max-width: 600px; margin: 0 auto 20px auto; }
+.btn-primary { background: var(--terracota); color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; font-size: 18px; font-weight: bold; transition: 0.3s; }
+.btn-primary:hover { background: #b54a2e; }
+
+/* --- CONTADORES --- */
+.stats-container { display: flex; justify-content: space-around; flex-wrap: wrap; background: #252c35; padding: 30px 20px; border-bottom: 2px solid var(--terracota); }
+.stat-box { text-align: center; margin: 10px; }
+.stat-box h3 { color: var(--terracota); font-size: 36px; margin: 0; }
+.stat-box p { color: var(--crema); margin: 5px 0 0 0; font-weight: bold; }
+
+/* --- SECCIONES GENERALES --- */
+.section-title { color: var(--crema); text-align: center; margin-bottom: 30px; font-size: 28px; }
+
+/* --- BUSCADOR Y RESERVAS --- */
+.search-box { background: var(--crema); color: var(--obsidiana); padding: 20px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); display: flex; gap: 10px; flex-wrap: wrap; border-left: 5px solid var(--verde); }
+.search-box button { width: auto; }
+input, select { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; background-color: white; color: var(--obsidiana); }
+button { width: 100%; padding: 12px; background: var(--terracota); color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 16px; margin-top: 10px; }
+button:hover { background: #b54a2e; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.bikes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px; margin-top: 20px; }
+.bike-card { background: var(--crema); color: var(--obsidiana); padding: 15px; border-radius: 8px; border: 2px solid transparent; cursor: pointer; transition: 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.3); }
+.bike-card:hover { border-color: var(--verde); }
+.bike-card.selected { border-color: var(--terracota); background: #fff5f2; }
+.bike-card h3 { margin: 0; color: var(--verde); }
+
+/* --- ¿CÓMO FUNCIONA? --- */
+.pasos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+.paso-card { background: var(--crema); color: var(--obsidiana); padding: 30px 20px; border-radius: 8px; text-align: center; position: relative; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+.paso-numero { background: var(--terracota); color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; margin: 0 auto 15px auto; }
+.paso-card h3 { color: var(--verde); margin-top: 0; }
+
+/* --- CATÁLOGO --- */
+.catalogo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+.catalogo-card { background: var(--crema); color: var(--obsidiana); padding: 20px; border-radius: 8px; border-top: 5px solid var(--verde); box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+.catalogo-card h3 { color: var(--verde); margin-top: 0; font-size: 22px; }
+.catalogo-card .precio { font-weight: bold; color: var(--terracota); font-size: 18px; margin: 10px 0 5px 0; }
+.catalogo-card .deposito { font-size: 14px; color: #666; }
+
+/* --- RESEÑAS --- */
+.resenas-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.resena-card { background: white; color: var(--obsidiana); padding: 25px; border-radius: 8px; position: relative; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+.estrellas { font-size: 20px; margin-bottom: 10px; }
+.comentario { font-style: italic; font-size: 16px; line-height: 1.5; }
+.autor { text-align: right; font-weight: bold; color: var(--verde); margin-top: 15px; }
+
+/* --- TIPS --- */
+.tips-box { background: #252c35; padding: 30px; border-radius: 8px; border-left: 5px solid var(--terracota); }
+.tips-box p { margin-bottom: 15px; line-height: 1.6; font-size: 16px; color: var(--crema); }
+
+/* --- POLÍTICAS --- */
+.politicas-box { background: var(--crema); color: var(--obsidiana); padding: 30px; border-radius: 8px; border-top: 5px solid var(--verde); box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+.politicas-box p { margin-bottom: 15px; line-height: 1.6; }
+
+/* --- FOOTER --- */
+footer { background: var(--obsidiana); color: var(--crema); text-align: center; padding: 20px; border-top: 5px solid var(--terracota); margin-top: 40px; }
+
+/* --- PANEL DE PAGO FLOTANTE --- */
+.checkout-panel { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--verde); color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; box-sizing: border-box; transform: translateY(100%); transition: 0.3s; z-index: 1000;}
+.checkout-panel.show { transform: translateY(0); }
+.checkout-panel button { width: auto; background: var(--terracota); }
+
+/* --- FORMULARIOS (LOGIN/REGISTRO) --- */
+.form-box { background: var(--crema); color: var(--obsidiana); padding: 30px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); max-width: 500px; margin: 40px auto; border-top: 5px solid var(--terracota); }
+.form-box h2 { color: var(--verde); text-align: center; }

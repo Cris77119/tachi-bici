@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ñuu Tachi Oaxaca | TACHI-BICI</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- HEADER -->
+    <header>
+        <div class="container" style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <img src="logo.png" alt="TACHI-BICI" style="height: 60px; border-radius: 50%; border: 2px solid var(--terracota);">
+                <div>
+                    <h1>Ñuu Tachi Oaxaca</h1>
+                    <p>"Pedalea el viento de Oaxaca."</p>
+                </div>
+            </div>
+            <div style="display: flex; gap: 15px; align-items: center;" id="menu-usuario"></div>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div class="hero-content">
+            <h2>Descubre Oaxaca sobre ruedas</h2>
+            <p>Renta la bici perfecta para recorrer el Centro Histórico, el Cerro del Fortín o los andadores de Jalatlaco.</p>
+            <a href="#reservar" class="btn-primary">Reservar Ahora</a>
+        </div>
+    </section>
+
+    <!-- CONTADORES (INVENTADOS PERO REALES) -->
+    <section class="stats-container">
+        <div class="stat-box">
+            <h3>+500</h3>
+            <p>Clientes Felices</p>
+        </div>
+        <div class="stat-box">
+            <h3>30+</h3>
+            <p>Bicicletas Disponibles</p>
+        </div>
+        <div class="stat-box">
+            <h3>3</h3>
+            <p>Sucursales en Oaxaca</p>
+        </div>
+        <div class="stat-box">
+            <h3>4.9</h3>
+            <p>Calificación Promedio ⭐</p>
+        </div>
+    </section>
+
+    <!-- BUSCADOR DE RESERVAS -->
+    <main class="container" id="reservar" style="margin-top: -30px; position: relative; z-index: 10;">
+        <div class="search-box" style="box-shadow: 0 10px 20px rgba(0,0,0,0.2);">
+            <h3 style="width:100%; margin-top:0; color:var(--verde);">Encuentra tu bici ideal</h3>
+            <select id="sucursal">
+                <option value="1">Centro Histórico</option>
+                <option value="2">El Llano</option>
+                <option value="3">Jalatlaco</option>
+            </select>
+            <select id="tipo">
+                <option value="1">Urbana</option>
+                <option value="2">Montaña</option>
+                <option value="3">Ruta</option>
+                <option value="4">Eléctrica</option>
+                <option value="5">Tándem</option>
+                <option value="6">Infantil</option>
+            </select>
+            <input type="datetime-local" id="fecha_inicio" min="2026-01-01T00:00" max="2026-12-31T23:59" value="2026-12-15T09:00" required>
+            <input type="datetime-local" id="fecha_fin" min="2026-01-01T00:00" max="2026-12-31T23:59" value="2026-12-15T13:00" required>
+            <button onclick="buscarBicis()">Buscar</button>
+        </div>
+        <div id="resultados" class="bikes-grid"></div>
+    </main>
+
+    <!-- ¿CÓMO FUNCIONA? -->
+    <section class="container" style="margin-top: 50px;">
+        <h2 class="section-title">¿Cómo funciona?</h2>
+        <div class="pasos-grid">
+            <div class="paso-card">
+                <div class="paso-numero">1</div>
+                <h3>Elige tu bici</h3>
+                <p>Selecciona el tipo de bicicleta y la sucursal de recogida en el buscador.</p>
+            </div>
+            <div class="paso-card">
+                <div class="paso-numero">2</div>
+                <h3>Paga el anticipo</h3>
+                <p>Reserva en línea y paga el 30% del total para asegurar tu bici.</p>
+            </div>
+            <div class="paso-card">
+                <div class="paso-numero">3</div>
+                <h3>¡A rodar!</h3>
+                <p>Recoge tu bici en la sucursal, preséntate con tu INE y disfruta Oaxaca.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CATÁLOGO -->
+    <section class="container" style="margin-top: 50px;">
+        <h2 class="section-title">Nuestro Catálogo</h2>
+        <div id="catalogo-tipos" class="catalogo-grid"></div>
+    </section>
+
+    <!-- RESEÑAS (INVENTADAS) -->
+    <section class="container" style="margin-top: 50px; margin-bottom: 50px;">
+        <h2 class="section-title">Lo que dicen nuestros clientes</h2>
+        <div class="resenas-grid">
+            <div class="resena-card">
+                <div class="estrellas">⭐⭐⭐⭐⭐</div>
+                <p class="comentario">"Increíble experiencia. La bici eléctrica me ayudó a subir al Fortín sin morir en el intento. ¡Súper recomendados!"</p>
+                <p class="autor">- Sofía G. (CDMX)</p>
+            </div>
+            <div class="resena-card">
+                <div class="estrellas">⭐⭐⭐⭐⭐</div>
+                <p class="comentario">"Recorrimos Jalatlaco al atardecer, las bicis están súper bien mantenidas y el proceso en línea es muy rápido."</p>
+                <p class="autor">- Diego R. (Monterrey)</p>
+            </div>
+            <div class="resena-card">
+                <div class="estrellas">⭐⭐⭐⭐⭐</div>
+                <p class="comentario">"Rentamos una tándem para la Guelaguetza, ¡nos encantó! El personal del Centro Histórico muy amable."</p>
+                <p class="autor">- Emma S. (Alemania)</p>
+            </div>
+            <div class="resena-card">
+                <div class="estrellas">⭐⭐⭐⭐⭐</div>
+                <p class="comentario">"Excelente servicio. Se me ponchó una llanta y en el taller me la cambiaron en 10 minutos sin costo extra."</p>
+                <p class="autor">- Luis M. (Oaxaca)</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- TIPS DE VIAJE -->
+    <section class="container" style="margin-top: 40px; margin-bottom: 60px;">
+        <h2 class="section-title">Tips para tu viaje en bici</h2>
+        <div class="tips-box">
+            <p>🌄 <strong>El Cerro del Fortín:</strong> Ideal para las bicis eléctricas. Sube temprano para ver el amanecer.</p>
+            <p>🌮 <strong>Mercado 20 de Noviembre:</strong> Deja la bici en el estacionamiento y ve por un buen tasajo.</p>
+            <p>🎨 <strong>Jalatlaco:</strong> Sus calles empedradas son perfectas para rodar despacio y tomar fotos.</p>
+            <p>🍹 <strong>El Llano:</strong> Perfecto para un paseo relajado en familia (¡tenemos bicis infantiles!).</p>
+        </div>
+    </section>
+
+    <!-- POLÍTICAS Y BANNER PROMOCIONAL -->
+    <section class="container" style="margin-top: 40px; margin-bottom: 60px;">
+        <h2 class="section-title">Políticas de Renta y Cancelación</h2>
+        <div class="politicas-box">
+            <p><strong>Duración:</strong> La renta mínima es de 1 hora y la máxima de 7 días. Puedes reservar con hasta 60 días de anticipación.</p>
+            <p><strong>Cancelación:</strong> Si cancelas con más de 24 horas de anticipación, te reembolsamos el 100% de tu anticipo. Con menos de 24 horas, se retiene el 50%.</p>
+            <p><strong>Seguridad:</strong> Para rentar, debes ser mayor de 18 años, presentar una identificación oficial y contar con una cuenta activa.</p>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>&copy; 2026 Ñuu Tachi Oaxaca. Todos los derechos reservados.</p>
+        <p style="font-size: 12px; color: #888;">Desarrollado para el proyecto integrador de Bases de Datos Oracle.</p>
+    </footer>
+
+    <!-- Panel de Reserva Flotante -->
+    <div id="panel-reserva" class="checkout-panel">
+        <div>
+            <span id="texto-reserva">0 seleccionadas</span> | 
+            <span>Total: $<span id="total-costo">0.00</span> MXN</span>
+        </div>
+        <button onclick="confirmarReserva()">Confirmar y Pagar Anticipo</button>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

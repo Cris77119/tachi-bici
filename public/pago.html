@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Pago de Anticipo | TACHI-BICI</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .ticket { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; color: var(--obsidiana); border-left: 5px solid var(--terracota); }
+        .ticket h3 { margin: 0 0 10px 0; color: var(--verde); }
+        .ticket p { margin: 5px 0; font-size: 16px; }
+        .metodo-box { display: none; background: #f9f9f9; padding: 15px; border-radius: 5px; border: 1px solid #ddd; margin-bottom: 15px;}
+        .metodo-box.active { display: block; }
+        .info-transf { font-size: 14px; color: #555; background: #eef2f5; padding: 10px; border-radius: 5px; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <div class="form-box" style="max-width: 600px;">
+        <h2>Pagar Anticipo (30%)</h2>
+        
+        <div class="ticket">
+            <h3>Resumen de Reserva</h3>
+            <p><strong>Folio:</strong> <span id="txt-folio"></span></p>
+            <p><strong>Total estimado:</strong> $<span id="txt-total"></span> MXN</p>
+            <p><strong>Anticipo a pagar:</strong> $<span id="txt-anticipo"></span> MXN</p>
+        </div>
+
+        <div id="error" style="color:var(--terracota); text-align:center; display:none; margin-bottom:10px; font-weight:bold;"></div>
+
+        <form id="form-pago">
+            <label>Selecciona tu método de pago:</label>
+            <select id="metodo" required onchange="cambiarMetodo()">
+                <option value="tarjeta">Tarjeta de Crédito / Débito</option>
+                <option value="efectivo">Efectivo en Sucursal</option>
+                <option value="transferencia">Transferencia Bancaria</option>
+            </select>
+
+            <!-- CAMPOS PARA TARJETA (CON VALIDACIÓN ESTRICTA) -->
+            <div id="box-tarjeta" class="metodo-box active">
+                <input type="text" id="tarjeta_num" placeholder="Número de Tarjeta (16 dígitos)" maxlength="16" inputmode="numeric" required>
+                <div class="grid-2">
+                    <input type="text" id="tarjeta_exp" placeholder="MM/YY" maxlength="5" inputmode="numeric" required>
+                    <input type="text" id="tarjeta_cvv" placeholder="CVV (3 dígitos)" maxlength="3" inputmode="numeric" required>
+                </div>
+            </div>
+
+            <!-- CAMPOS PARA EFECTIVO -->
+            <div id="box-efectivo" class="metodo-box">
+                <label>Selecciona la sucursal donde pagarás:</label>
+                <select id="sucursal_pago">
+                    <option value="Centro Histórico">Centro Histórico</option>
+                    <option value="El Llano">El Llano</option>
+                    <option value="Jalatlaco">Jalatlaco</option>
+                </select>
+            </div>
+
+            <!-- CAMPOS PARA TRANSFERENCIA -->
+            <div id="box-transferencia" class="metodo-box">
+                <div class="info-transf">
+                    <strong>Datos para transferencia:</strong><br>
+                    Banco: BBVA<br>
+                    CLABE: 0121 8000 1234 5678 90<br>
+                    Beneficiario: Ñuu Tachi Oaxaca<br>
+                    Concepto: Anticipo Reserva <span class="folio-ref"></span>
+                </div>
+                <input type="text" id="transf_ref" placeholder="Escribe la referencia o folio de tu transferencia" required>
+            </div>
+
+            <button type="submit">Pagar Anticipo y Confirmar</button>
+        </form>
+    </div>
+
+    <script>
+        // 1. Obtener datos de la URL
+        const params = new URLSearchParams(window.location.search);
+        const folio = params.get('folio');
+        const total = params.get('total');
+        const anticipo = params.get('anticipo');
+
+        document.getElementById('txt-folio').innerText = folio;
+        document.getElementById('txt-total').innerText = total;
+        document.getElementById('txt-anticipo').innerText = anticipo;
+        document.querySelector('.folio-ref').innerText = folio;
+
+        // 2. FUNCIONES DE VALIDACIÓN EN TIEMPO REAL (Evitan letras)
+        document.getElementById('tarjeta_num').addEventListener('input', function (e) {
+            this.value = this.value.replace(/\D/g, '').slice(0, 16); // Solo números, máx 16
+        });
+
+        document.getElementById('tarjeta_cvv').addEventListener('input', function (e) {
+            this.value = this.value.replace(/\D/g, '').slice(0, 3); // Solo números, máx 3
+        });
+
+        document.getElementById('tarjeta_exp').addEventListener('input', function (e) {
+            // Permite solo números y el slash /
+            this.value = this.value.replace(/[^0-9\/]/g, '').slice(0, 5); 
+        });
+
+        // 3. Función para cambiar los campos según el método
+        function cambiarMetodo() {
+            const metodo = document.getElementById('metodo').value;
+            
+            document.getElementById('box-tarjeta').classList.remove('active');
+            document.getElementById('box-efectivo').classList.remove('active');
+            document.getElementById('box-transferencia').classList.remove('active');
+
+            document.getElementById('tarjeta_num').required = false;
+            document.getElementById('tarjeta_exp').required = false;
+            document.getElementById('tarjeta_cvv').required = false;
+            document.getElementById('sucursal_pago').required = false;
+            document.getElementById('transf_ref').required = false;
+
+            if (metodo === 'tarjeta') {
+                document.getElementById('box-tarjeta').classList.add('active');
+                document.getElementById('tarjeta_num').required = true;
+                document.getElementById('tarjeta_exp').required = true;
+                document.getElementById('tarjeta_cvv').required = true;
+            } else if (metodo === 'efectivo') {
+                document.getElementById('box-efectivo').classList.add('active');
+                document.getElementById('sucursal_pago').required = true;
+            } else if (metodo === 'transferencia') {
+                document.getElementById('box-transferencia').classList.add('active');
+                document.getElementById('transf_ref').required = true;
+            }
+        }
+
+        // 4. Procesar el pago
+        document.getElementById('form-pago').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const errDiv = document.getElementById('error');
+            errDiv.style.display = 'none';
+
+            const metodo = document.getElementById('metodo').value;
+            let referencia = "";
+
+            if (metodo === 'tarjeta') {
+                const num = document.getElementById('tarjeta_num').value;
+                const cvv = document.getElementById('tarjeta_cvv').value;
+                
+                // Validación final por si acaso
+                if (num.length !== 16) {
+                    errDiv.innerText = "La tarjeta debe tener exactamente 16 dígitos.";
+                    errDiv.style.display = 'block';
+                    return;
+                }
+                if (cvv.length !== 3) {
+                    errDiv.innerText = "El CVV debe tener exactamente 3 dígitos.";
+                    errDiv.style.display = 'block';
+                    return;
+                }
+                referencia = "Tarjeta **** " + num.slice(-4); 
+            } else if (metodo === 'efectivo') {
+                referencia = "Pago en " + document.getElementById('sucursal_pago').value;
+            } else if (metodo === 'transferencia') {
+                referencia = "Ref: " + document.getElementById('transf_ref').value;
+            }
+
+            const res = await fetch('/api/pagar', {
+                method: 'POST',
+                headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({
+                    folio: folio,
+                    monto: parseFloat(anticipo),
+                    metodo: metodo,
+                    referencia: referencia
+                })
+            });
+
+            const data = await res.json();
+
+            if (res.ok) {
+                alert(`¡Pago exitoso! Tu reserva ${folio} está Confirmada.`);
+                window.location.href = "/index.html"; 
+            } else {
+                errDiv.innerText = data.error;
+                errDiv.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

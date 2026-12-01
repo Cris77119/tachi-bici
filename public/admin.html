@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin | TACHI-BICI</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+        .card { background: var(--crema); color: var(--obsidiana); padding: 20px; border-radius: 8px; border-top: 5px solid var(--verde); }
+        .card h3 { margin-top: 0; color: var(--verde); }
+        .stat-num { font-size: 36px; font-weight: bold; color: var(--terracota); margin: 10px 0; }
+        ul.lista { list-style: none; padding: 0; }
+        ul.lista li { padding: 10px 0; border-bottom: 1px solid #ccc; display: flex; justify-content: space-between; }
+        .tabs { display: flex; gap: 10px; margin: 20px 0 10px; flex-wrap: wrap; }
+        .tab { padding: 10px 18px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; background: #ddd; }
+        .tab.activa { background: var(--verde); color: white; }
+        .tabla { width: 100%; border-collapse: collapse; margin-top: 15px; background: white; color: var(--obsidiana); border-radius: 8px; overflow: hidden; }
+        .tabla th { background: var(--verde); color: white; padding: 12px; text-align: left; }
+        .tabla td { padding: 10px 12px; border-bottom: 1px solid #ddd; }
+        .btn { padding: 6px 10px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; color: white; }
+        .oculto { display: none; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container" style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <img src="logo.png" alt="TACHI-BICI" style="height: 60px; border-radius: 50%; border: 2px solid var(--terracota);">
+                <h1>Panel de Administración</h1>
+            </div>
+            <a href="#" id="logout" style="color:var(--terracota); text-decoration:none; font-weight:bold;">Cerrar Sesión</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="tabs">
+            <button class="tab activa" data-tab="resumen">Resumen</button>
+            <button class="tab" data-tab="usuarios">Usuarios</button>
+            <button class="tab" data-tab="bicis">Bicicletas</button>
+            <button class="tab" data-tab="reservas">Reservas</button>
+        </div>
+
+        <!-- RESUMEN -->
+        <section id="sec-resumen">
+            <div class="dashboard-grid">
+                <div class="card"><h3>Ingresos Totales</h3><div class="stat-num" id="txt-ingresos">$0.00</div><p>Por rentas confirmadas y finalizadas.</p></div>
+                <div class="card"><h3>Total de Reservas</h3><div class="stat-num" id="txt-reservas">0</div><p>Reservas procesadas en el sistema.</p></div>
+                <div class="card"><h3>Ingresos por sucursal</h3><ul class="lista" id="lista-sucursal"></ul></div>
+                <div class="card"><h3>Reservas por estado</h3><ul class="lista" id="lista-estado"></ul></div>
+                <div class="card" style="grid-column: span 2;"><h3>Top 5 Bicicletas más rentadas</h3><ul class="lista" id="lista-top-bicis"></ul></div>
+            </div>
+        </section>
+
+        <!-- USUARIOS -->
+        <section id="sec-usuarios" class="oculto">
+            <input type="text" id="buscar-usuario" placeholder="Buscar por nombre o correo..." style="width:100%; padding:10px; box-sizing:border-box;">
+            <table class="tabla">
+                <thead><tr><th>Nombre</th><th>Correo</th><th>Teléfono</th><th>Rol</th><th>Sucursal</th><th>Cuenta</th></tr></thead>
+                <tbody id="tabla-usuarios"></tbody>
+            </table>
+        </section>
+
+        <!-- BICICLETAS -->
+        <section id="sec-bicis" class="oculto">
+            <table class="tabla">
+                <thead><tr><th>Código</th><th>Bicicleta</th><th>Sucursal</th><th>Estado</th><th>Cambiar a</th></tr></thead>
+                <tbody id="tabla-bicis"></tbody>
+            </table>
+        </section>
+
+        <!-- RESERVAS -->
+        <section id="sec-reservas" class="oculto">
+            <table class="tabla">
+                <thead><tr><th>Folio</th><th>Cliente</th><th>Sucursal</th><th>Inicio</th><th>Fin</th><th>Estado</th><th>Total</th></tr></thead>
+                <tbody id="tabla-reservas"></tbody>
+            </table>
+        </section>
+    </main>
+
+    <script>
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        const money = n => '$' + Number(n || 0).toLocaleString('es-MX', { minimumFractionDigits: 2 });
+        let usuariosCache = [], sucursales = [], miId = null;
+
+        async function api(url, opts) {
+            const res = await fetch(url, opts);
+            if (res.status === 401 || res.status === 403) { window.location.href = '/login.html'; throw new Error('sin acceso'); }
+            return res.json();
+        }
+        const post = (url, body) => api(url, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+
+        // ---------- Pestañas ----------
+        const cargadores = { resumen: cargarResumen, usuarios: cargarUsuarios, bicis: cargarBicis, reservas: cargarReservas };
+        document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab').forEach(b => b.classList.remove('activa'));
+            btn.classList.add('activa');
+            Object.keys(cargadores).forEach(k => document.getElementById('sec-' + k).classList.toggle('oculto', k !== btn.dataset.tab));
+            cargadores[btn.dataset.tab]();
+        }));
+
+        // ---------- Resumen ----------
+        async function cargarResumen() {
+            const [rep, extra] = await Promise.all([api('/api/admin/reportes'), api('/api/admin/reportes-extra')]);
+            document.getElementById('txt-ingresos').innerText = money(rep.stats[1]);
+            document.getElementById('txt-reservas').innerText = rep.stats[0] || 0;
+            document.getElementById('lista-top-bicis').innerHTML = rep.topBicis.map(b => `<li><span><strong>${esc(b[0])}</strong></span><span>${b[1]} rentas</span></li>`).join('') || '<li>Sin datos</li>';
+            document.getElementById('lista-sucursal').innerHTML = extra.porSucursal.map(s => `<li><span>${esc(s[0])} (${s[1]})</span><span>${money(s[2])}</span></li>`).join('') || '<li>Sin datos</li>';
+            document.getElementById('lista-estado').innerHTML = extra.porEstado.map(e => `<li><span>${esc(e[0])}</span><span>${e[1]}</span></li>`).join('') || '<li>Sin datos</li>';
+        }
+
+        // ---------- Usuarios ----------
+        async function cargarUsuarios() {
+            const [data, cat] = await Promise.all([api('/api/admin/usuarios'), api('/api/staff/catalogo')]);
+            usuariosCache = data.usuarios; miId = data.yo; sucursales = cat.sucursales;
+            pintarUsuarios();
+        }
+        function pintarUsuarios() {
+            const q = document.getElementById('buscar-usuario').value.trim().toLowerCase();
+            const tbody = document.getElementById('tabla-usuarios');
+            tbody.innerHTML = '';
+            usuariosCache.filter(u => (u[1] + ' ' + u[2]).toLowerCase().includes(q)).forEach(u => {
+                const [id, nombre, email, tel, rol, estado, idSuc] = u;
+                const esYo = id === miId;
+                const selRol = esYo ? esc(rol) + ' (tú)' : `<select onchange="cambiarRol(${id}, this.value)">
+                    ${['cliente','empleado','admin'].map(r => `<option ${r === rol ? 'selected' : ''}>${r}</option>`).join('')}</select>`;
+                const selSuc = rol === 'cliente' ? '—' : `<select onchange="cambiarSucursal(${id}, this.value)">
+                    <option value="">Sin asignar</option>
+                    ${sucursales.map(s => `<option value="${s[0]}" ${s[0] === idSuc ? 'selected' : ''}>${esc(s[1])}</option>`).join('')}</select>`;
+                const btn = esYo ? '' : (estado === 'ACTIVA'
+                    ? `<button class="btn btn-bloquear" onclick="cambiarCuenta(${id}, 'BLOQUEADA')">Bloquear</button>`
+                    : `<button class="btn btn-activar" onclick="cambiarCuenta(${id}, 'ACTIVA')">Activar</button>`);
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${esc(nombre)}</td><td>${esc(email)}</td><td>${esc(tel)}</td><td>${selRol}</td><td>${selSuc}</td><td>${esc(estado)} ${btn}</td>`;
+                tbody.appendChild(tr);
+            });
+        }
+        document.getElementById('buscar-usuario').addEventListener('input', pintarUsuarios);
+
+        async function cambiarRol(id, rol) {
+            if (!confirm(`¿Cambiar el rol a "${rol}"?`)) return cargarUsuarios();
+            const d = await post('/api/admin/usuario-rol', { id_usuario: id, rol });
+            alert(d.message || d.error); cargarUsuarios();
+        }
+        async function cambiarSucursal(id, id_sucursal) {
+            const d = await post('/api/admin/usuario-sucursal', { id_usuario: id, id_sucursal });
+            alert(d.message || d.error); cargarUsuarios();
+        }
+        async function cambiarCuenta(id, estado_cuenta) {
+            const d = await post('/api/admin/usuario-estado', { id_usuario: id, estado_cuenta });
+            alert(d.message || d.error); cargarUsuarios();
+        }
+
+        // ---------- Bicicletas ----------
+        async function cargarBicis() {
+            const data = await api('/api/staff/bicicletas');
+            document.getElementById('tabla-bicis').innerHTML = data.bicicletas.map(b => {
+                const [id, codigo, marca, modelo, color, estado, sucursal] = b;
+                return `<tr><td><strong>${esc(codigo)}</strong></td><td>${esc(marca)} ${esc(modelo)} (${esc(color)})</td><td>${esc(sucursal)}</td><td>${esc(estado)}</td>
+                    <td><select onchange="cambiarEstadoBici(${id}, this.value)"><option value="">Elegir...</option>
+                    <option>Disponible</option><option>En mantenimiento</option><option>Fuera de servicio</option><option>Dada de baja</option></select></td></tr>`;
+            }).join('');
+        }
+        async function cambiarEstadoBici(id, estado) {
+            if (!estado) return;
+            if (estado === 'Dada de baja' && !confirm('¿Dar de baja esta bicicleta?')) return cargarBicis();
+            const d = await post('/api/staff/bicicleta-estado', { id_bicicleta: id, estado });
+            alert(d.message || d.error); cargarBicis();
+        }
+
+        // ---------- Reservas ----------
+        async function cargarReservas() {
+            const data = await api('/api/admin/reservas');
+            document.getElementById('tabla-reservas').innerHTML = data.reservas.map(r =>
+                `<tr><td><strong>${esc(r[0])}</strong></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td>
+                 <td>${new Date(r[3]).toLocaleString('es-MX')}</td><td>${new Date(r[4]).toLocaleString('es-MX')}</td>
+                 <td>${esc(r[5])}</td><td>${money(r[6])}</td></tr>`).join('') || '<tr><td colspan="7">Sin reservas.</td></tr>';
+        }
+
+        document.getElementById('logout').addEventListener('click', async (e) => {
+            e.preventDefault(); await fetch('/api/logout', { method: 'POST' }); window.location.href = '/login.html';
+        });
+
+        cargarResumen();
+    </script>
+</body>
+</html>

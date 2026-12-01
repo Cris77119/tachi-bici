@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro | TACHI-BICI</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="form-box">
+        <div style="text-align: center; margin-bottom: 20px;">
+            <img src="logo.png" alt="TACHI-BICI" style="height: 80px; border-radius: 50%; border: 3px solid var(--terracota);">
+        </div>
+        
+        <h2>Crear Cuenta</h2>
+        
+        <div id="error" style="color:var(--terracota); text-align:center; display:none; margin-bottom:10px; font-weight:bold;"></div>
+
+        <form id="form-reg">
+            <div class="grid-2">
+                <!-- PATTERN: Solo letras y espacios -->
+                <input type="text" id="nombre" placeholder="Nombre(s)" pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+" title="Solo se permiten letras" required>
+                <input type="text" id="apellidos" placeholder="Apellidos" pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+" title="Solo se permiten letras" required>
+            </div>
+            
+            <input type="email" id="email" placeholder="Correo electrónico" required>
+            
+            <div class="grid-2">
+                <!-- PATTERN: Solo números, exactamente 10 -->
+                <input type="tel" id="telefono" placeholder="Teléfono (10 dígitos)" pattern="[0-9]{10}" maxlength="10" title="Debe contener exactamente 10 números" required>
+                
+                <!-- FECHA RESTRINGIDA: Entre 1940 y 2008 para asegurar mayoría de edad -->
+                <input type="date" id="fecha_nacimiento" min="1940-01-01" max="2008-12-31" required title="Fecha de nacimiento">
+            </div>
+            
+            <div class="grid-2">
+                <select id="tipo_id" required>
+                    <option value="">Tipo de ID</option>
+                    <option value="INE">INE</option>
+                    <option value="Pasaporte">Pasaporte</option>
+                </select>
+                <input type="text" id="num_id" placeholder="Número de ID" required>
+            </div>
+            
+            <input type="text" id="pais" placeholder="País de origen" value="México" required>
+            
+            <input type="password" id="password" placeholder="Contraseña" required>
+            
+            <h3 style="margin-top:20px; font-size:16px; color:var(--verde); border-bottom: 2px solid var(--verde); padding-bottom: 5px;">
+                Contacto de Emergencia
+            </h3>
+            
+            <div class="grid-2">
+                <input type="text" id="c_nombre" placeholder="Nombre completo" pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+" title="Solo se permiten letras" required>
+                <input type="text" id="c_parentesco" placeholder="Parentesco" pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+" title="Solo se permiten letras" required>
+            </div>
+            
+            <input type="tel" id="c_telefono" placeholder="Teléfono de emergencia (10 dígitos)" pattern="[0-9]{10}" maxlength="10" title="Debe contener exactamente 10 números" required>
+
+            <button type="submit">Registrarme</button>
+        </form>
+        
+        <p style="text-align:center; font-size:14px; margin-top:15px; color: var(--obsidiana);">
+            ¿Ya tienes cuenta? <a href="login.html" style="color:var(--terracota); font-weight:bold; text-decoration: none;">Inicia sesión</a>
+        </p>
+    </div>
+
+    <script>
+        // --- 1. Evitar que escriban números en los nombres ---
+        const inputsTexto = ['nombre', 'apellidos', 'c_nombre', 'c_parentesco'];
+        inputsTexto.forEach(id => {
+            document.getElementById(id).addEventListener('input', function (e) {
+                this.value = this.value.replace(/[0-9]/g, ''); // Borra números
+            });
+        });
+
+        // --- 2. Evitar que escriban letras en los teléfonos ---
+        const inputsTel = ['telefono', 'c_telefono'];
+        inputsTel.forEach(id => {
+            document.getElementById(id).addEventListener('input', function (e) {
+                this.value = this.value.replace(/[^0-9]/g, ''); // Borra letras
+            });
+        });
+
+        // --- 3. Validación del Año de Nacimiento ---
+        document.getElementById('fecha_nacimiento').addEventListener('input', function(e) {
+            const partes = this.value.split('-');
+            if (partes[0] && partes[0].length > 4) {
+                // Si el año tiene más de 4 dígitos, lo corta
+                partes[0] = partes[0].substring(0, 4);
+                this.value = partes.join('-');
+            }
+        });
+
+        // --- ENVÍO DEL FORMULARIO ---
+        document.getElementById('form-reg').addEventListener('submit', async (e) => {
+            e.preventDefault(); 
+            
+            const errDiv = document.getElementById('error');
+            errDiv.style.display = 'none';
+            errDiv.innerText = '';
+
+            // Validación extra por si el navegador no frena la fecha
+            const fecha = new Date(document.getElementById('fecha_nacimiento').value);
+            const anio = fecha.getFullYear();
+            if (anio < 1940 || anio > 2008) {
+                errDiv.innerText = "Por favor, ingresa un año de nacimiento válido (entre 1940 y 2008).";
+                errDiv.style.display = 'block';
+                return;
+            }
+
+            const data = {
+                nombre: document.getElementById('nombre').value,
+                apellidos: document.getElementById('apellidos').value,
+                email: document.getElementById('email').value,
+                telefono: document.getElementById('telefono').value,
+                fecha_nacimiento: document.getElementById('fecha_nacimiento').value,
+                tipo_identificacion: document.getElementById('tipo_id').value,
+                numero_identificacion: document.getElementById('num_id').value,
+                pais_origen: document.getElementById('pais').value,
+                password: document.getElementById('password').value,
+                contacto_nombre: document.getElementById('c_nombre').value,
+                contacto_parentesco: document.getElementById('c_parentesco').value,
+                contacto_telefono: document.getElementById('c_telefono').value
+            };
+
+            try {
+                const res = await fetch('/api/register', {
+                    method: 'POST', 
+                    headers: {'Content-Type':'application/json'}, 
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await res.json();
+                
+                if (res.ok) { 
+                    alert("¡Registro exitoso! Ahora puedes iniciar sesión."); 
+                    window.location.href = "login.html"; 
+                } else { 
+                    errDiv.innerText = result.error; 
+                    errDiv.style.display = 'block'; 
+                }
+            } catch (error) {
+                errDiv.innerText = "Error de conexión con el servidor.";
+                errDiv.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
