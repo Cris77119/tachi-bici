@@ -403,7 +403,7 @@ app.post('/api/staff/reservar', soloStaff, async (req, res) => {
 
         const result = await connection.execute(
             `BEGIN sp_crear_reserva(p_id_cliente => :id_cliente, p_id_sucursal_recogida => :id_suc_rec, p_id_sucursal_devolucion => :id_suc_dev, p_fecha_inicio => TO_TIMESTAMP(:f_ini, 'YYYY-MM-DD"T"HH24:MI'), p_fecha_fin => TO_TIMESTAMP(:f_fin, 'YYYY-MM-DD"T"HH24:MI'), p_bicicletas => :bicis, p_folio => :folio_out, p_id_reserva => :id_reserva_out); END;`,
-            { id_cliente, id_suc_rec: id_sucursal_recogida, id_suc_dev: id_sucursal_devolucion, f_ini: fecha_inicio, f_fin: fecha_fin, bicis: bicicletas,
+            { id_cliente, id_suc_rec: id_sucursal_recogida, id_suc_dev: id_sucursal_devolucion, f_ini: fecha_inicio, f_fin: fecha_fin, bicis: bicicletas.join(','),
               folio_out: { type: oracledb.STRING, dir: oracledb.BIND_OUT }, id_reserva_out: { type: oracledb.NUMBER, dir: oracledb.BIND_OUT } });
         await connection.commit();
 
